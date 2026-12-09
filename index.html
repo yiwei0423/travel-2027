@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 員工旅遊提案</title>
+<meta name="claude:search" content="員工旅遊提案頁，列出20條國內旅遊路線，分成採收、文化、海洋、戶外、團體活動、住宿、輕鬆七類。最上方是3到10月的月曆圖，可依類別、月份、天數和少見程度篩選，下面有每條路線的行程卡片、預算、注意事項和投票選項。像一份可互動的公司旅遊企劃書或行程比較表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE document for colleagues: a travel proposal to vote on, warm but orderly
+   IDEA a farm-and-season planting calendar pinned in a tea shop: months across, routes down
+   PICTURE the 3-10 month calendar, each route a coloured run of cells by category
+   COLOUR tea green ground band, white paper, mango orange accent, category inks
+   TYPE Noto Sans TC 900 titles + Noto Sans TC text
+   LAYOUT green header with figures, calendar full width beneath; cards in a grid; stack under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121814);--ink:light-dark(#18201a,#e8efe6);--mute:light-dark(#5b665d,#a3b0a5);--tea:light-dark(#24502f,#1b3a23);--tea2:light-dark(#e9f1e4,#1c2a20);--line:light-dark(#d6e0d0,#2e3d32);--acc:light-dark(#d9681a,#f08a3c);--card:light-dark(#f6f9f3,#18221b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.1;font-weight:900;margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:900;margin:0 0 6px;color:var(--tea);text-wrap:balance}
+:root[data-theme=dark] h2{color:#9fd3a8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) h2{color:#9fd3a8}}
+h3{font-size:18px;margin:0;line-height:1.35}
+p{margin:0 0 10px;max-width:70ch}
+.lead{color:var(--mute);margin-bottom:18px}
+header{background:var(--tea);color:#fff}
+header .lead{color:#d6e8d2;font-size:17px;max-width:62ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:22px}
+.figs div{background:rgba(255,255,255,.1);border-radius:10px;padding:12px 14px}
+.figs b{display:block;font-size:clamp(24px,3vw,32px);font-weight:900;line-height:1.2;white-space:nowrap}
+.figs span{font-size:14px;color:#d6e8d2}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:6px max(5vw,16px);overflow-x:auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 12px;border-radius:8px}
+nav a:hover,nav a:focus-visible{background:var(--tea2)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.chip{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select{font:inherit;font-size:16px;min-height:40px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.count{color:var(--mute);font-size:15px;margin-left:auto}
+.cal{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.row{display:grid;grid-template-columns:minmax(0,17em) repeat(8,minmax(0,1fr)) 8.5em;align-items:center;border-top:1px solid var(--line);min-height:38px}
+.row.head{border-top:0;background:var(--tea2);font-weight:700;font-size:14px}
+.row.head button{font:inherit;background:none;border:0;color:var(--ink);cursor:pointer;min-height:38px;width:100%;border-radius:6px}
+.row.head button[aria-pressed=true]{background:var(--acc);color:#fff}
+.row .nm{padding:6px 10px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm a{color:var(--ink);text-decoration:none}
+.row .nm a:hover{text-decoration:underline}
+.row .nm small{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+.row .c{height:20px;margin:0 1px}
+.row .c.on{border-radius:3px}
+.row .c.alt{opacity:.38}
+.row .cost{font-size:13px;color:var(--mute);text-align:right;padding-right:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row.hide{display:none}
+.row.dim .c.on{opacity:.25}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22em),1fr));gap:14px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.card .top{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:36px;height:36px;border-radius:50%;color:#fff;font-weight:900;display:grid;place-items:center;font-size:16px}
+.meta{font-size:14px;color:var(--acc);font-weight:500}
+.tags{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.tags span{background:var(--tea2);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.card ul{margin:0;padding-left:1.2em;font-size:15px}
+.card li{margin-bottom:4px}
+.card .k{font-weight:700}
+.empty{padding:24px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px;margin-top:16px}
+.alt-bg{background:var(--tea2)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26em),1fr));gap:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--bg)}
+th{background:var(--tea);color:#fff;text-align:left;font-weight:700;padding:8px 10px}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.total td{font-weight:700}
+.note{font-size:14px;color:var(--mute);margin-top:8px}
+ol.steps{padding-left:1.3em;margin:0}
+ol.steps li{margin-bottom:10px}
+.vote{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:14px;margin:16px 0}
+.vote div{background:var(--tea);color:#fff;border-radius:12px;padding:16px 18px}
+.vote b{display:block;color:#ffd2a8;font-size:15px;margin-bottom:4px}
+.caut{display:grid;gap:12px}
+.caut div{display:grid;grid-template-columns:2.2em 7em minmax(0,1fr);gap:10px;align-items:start}
+.caut i{font-style:normal;width:32px;height:32px;border-radius:50%;background:var(--tea);color:#fff;display:grid;place-items:center;font-weight:900}
+footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:600px){
+ .row{grid-template-columns:minmax(0,9.5em) repeat(8,minmax(0,1fr))}
+ .row .cost{display:none}
+ .row .nm{font-size:14px;padding:6px 6px}
+ .row.head{font-size:12px}
+ table{font-size:13px}th,td{padding:6px 5px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:2px 4px}.stack td::before{content:attr(data-l);color:var(--mute)}
+ .caut div{grid-template-columns:2.2em minmax(0,1fr)}.caut div p{grid-column:2}
+ .count{margin-left:0;width:100%}
+}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:target{animation:flash 1.2s}}
+@keyframes flash{0%{box-shadow:0 0 0 4px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="in">
+  <h1>2027 員工旅遊提案</h1>
+  <p class="lead">從採收、文化到北部近郊，整理出20條老少咸宜的路線，每人1萬元內都做得到。先用下方月曆看哪些路線適合你們的出發月份，再從三個建議選項中投票。</p>
+  <div class="figs">
+   <div><b>50～80人</b><span>含員工家屬</span></div>
+   <div><b>1萬元</b><span>每人預算上限</span></div>
+   <div><b>3～10月</b><span>一日或兩天一夜</span></div>
+   <div><b>20條</b><span>路線，分成7類</span></div>
+  </div>
+ </div>
+</header>
+<nav><div class="scroll">
+ <a href="#calendar">月曆總覽</a><a href="#routes">路線說明</a><a href="#culture">文化與節慶</a><a href="#months">依月份選</a><a href="#budget">預算</a><a href="#cautions">注意事項</a><a href="#vote">投票與下一步</a>
+</div></nav>
+
+<section class="band" id="calendar"><div class="in">
+ <h2>哪條路線適合哪個月</h2>
+ <p class="lead">色塊是適合出發的月份，淺色是次要季節。點月份可以只看那個月能去的路線，點路線名稱可以跳到說明。</p>
+ <div class="filters" id="catChips"></div>
+ <div class="filters">
+  <label for="fDays">天數</label>
+  <select id="fDays"><option value="">全部</option><option value="一日">可一日來回</option><option value="兩">兩天一夜</option></select>
+  <label for="fRare">少見程度</label>
+  <select id="fRare"><option value="">全部</option><option value="★★★">只看★★★</option><option value="★★">★★以上</option></select>
+  <button class="chip" id="reset" type="button">清除篩選</button>
+  <span class="count" id="count"></span>
+ </div>
+ <div class="cal" id="cal"></div>
+ <div class="legend" id="legend"></div>
+</div></section>
+
+<section class="band alt-bg" id="routes"><div class="in">
+ <h2>20條路線的玩法與注意事項</h2>
+ <p class="lead">卡片會跟著上方的篩選一起變。長輩、小孩：◎ 非常適合、○ 適合、△ 需安排分流活動。少見程度：★★★ 很少人體驗過、★★ 有點少見、★ 常見但好安排。</p>
+ <div class="cards" id="cards"></div>
+ <div class="empty" id="empty" hidden>沒有符合條件的路線，請放寬篩選。</div>
+</div></section>
+
+<section class="band" id="culture"><div class="in two">
+ <div>
+  <h2>文化體驗可以加進其他路線</h2>
+  <p class="lead">不想單獨走文化路線，也可以把這些體驗排進採收行程。</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>文化體驗</th><th>加進哪條路線</th></tr></thead><tbody id="cultureT"></tbody></table></div>
+ </div>
+ <div>
+  <h2>節慶限定</h2>
+  <p class="lead">日期每年不同，要等官方公告；人潮多時要先規劃遊覽車停車和接送。</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>節慶</th><th>地點</th><th>時間</th><th>說明</th></tr></thead><tbody id="festT"></tbody></table></div>
+ </div>
+</div></section>
+
+<section class="band alt-bg" id="months"><div class="in">
+ <h2>依出發月份怎麼選</h2>
+ <p class="lead">中南部的體驗比較少見，北部的路線近又好安排。表中數字是路線編號。</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>出發月份</th><th>中南部（少見體驗）</th><th>北部（近、好安排）</th></tr></thead><tbody id="monthT"></tbody></table></div>
+ <p class="note">7～9月是颱風季，海上、溪邊和農場行程要談好延期或退費條款。</p>
+</div></section>
+
+<section class="band" id="budget"><div class="in two">
+ <div>
+  <h2>預算：每人1萬元內都做得到</h2>
+  <div class="scroll"><table><thead><tr><th>項目（每人）</th><th style="text-align:right">遊覽車（中部）</th><th style="text-align:right">高鐵＋接駁（南部）</th></tr></thead><tbody id="budgetT"></tbody></table></div>
+  <p class="note">費用都是估算，實際以業者報價為準。</p>
+ </div>
+ <div>
+  <h2>交通怎麼選</h2>
+  <ul>
+   <li><b>中部：</b>坐遊覽車就好，車程2～3小時。</li>
+   <li><b>南部：</b>建議坐高鐵，可以多出半天玩，小孩和長輩也不容易累；超出預算可以一趟坐遊覽車、一趟坐高鐵。</li>
+   <li><b>北部：</b>一日遊約1,500～3,500元，兩天一夜約4,500～9,000元。</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band alt-bg" id="cautions"><div class="in">
+ <h2>規劃時要先確認的五件事</h2>
+ <div class="caut" id="cautL"></div>
+</div></section>
+
+<section class="band" id="vote"><div class="in">
+ <h2>建議投票選項</h2>
+ <p class="lead">依類型各挑一條，選擇比較平均。也可以直接列出20條讓大家選，或先依出發月份篩掉不適合的路線再投票。</p>
+ <div class="vote" id="voteL"></div>
+ <h2 style="margin-top:28px">下一步</h2>
+ <ol class="steps">
+  <li>確認出發月份與天數（一日或兩天一夜）。</li>
+  <li>福委會或全體員工投票，選出路線。</li>
+  <li>請業者確認能否接待80人、是否需要分梯，並取得正式報價。</li>
+  <li>確認颱風、雨天的延期或退費條款。</li>
+  <li>調查參加人數與家屬年齡，安排分流活動和保險。</li>
+ </ol>
+</div></section>
+
+<footer class="band"><div class="in">
+ <p>過去辦過的行程（本提案已避開）：<span id="pastL"></span>。</p>
+ <p>費用、採收期與節慶日期都是規劃階段的估計，出發前1～2個月要再跟業者、農會和官方公告確認。</p>
+</div></footer>
+
+<script>
+{
+const D = {"routes":[{"n":1,"cat":"採收","name":"採茶製茶＋日月潭單車＋埔里手抄紙","area":"南投","month":"3～10月","days":"兩天一夜","cost":"6,000～8,000","old":"◎","kid":"◎","rare":"★★★","play":["第一天：埔里廣興紙寮手抄紙、參觀紙教堂；下午到魚池鄉採茶、手揉紅茶；晚上住日月潭，辦晚宴和摸彩。","第二天：大家一起環湖騎單車（向山到水社段）；伊達邵午餐；搭遊湖船後回程。"],"together":"採茶、揉茶、抄紙、一起環湖騎單車。年輕同事騎一般或電動單車，家庭租親子協力車，長輩搭遊湖船到終點會合。","note":"80人要先跟車行預約團體租車和安全帽；夏天騎車排在早上8～10點；能採茶的時間要先跟茶廠確認。九族文化村就在附近，可以併入。"},{"n":2,"cat":"採收","name":"關廟鳳梨＋七股收鹽、剖蚵","area":"台南","month":"5～6月","days":"兩天一夜","cost":"6,000～9,000","old":"○","kid":"◎","rare":"★★★","play":["關廟採鳳梨、做鳳梨酥DIY。","七股或井仔腳鹽田穿雨鞋收鹽；搭膠筏遊潟湖、剖蚵吃烤蚵；參觀黑面琵鷺保護區。"],"together":"一起下鹽田收鹽、搭膠筏、圍著剖蚵。","note":"住宿可選走馬瀨農場（適合大團辦晚會）或台南市區飯店。可加台南府城古蹟、安平劍獅彩繪。鹽田日曬強，要做好防曬。"},{"n":3,"cat":"採收","name":"割稻打穀＋東石剖蚵＋新港交趾剪黏","area":"嘉義","month":"10月（6～7月也有一期稻作）","days":"兩天一夜","cost":"6,000～9,000","old":"○","kid":"◎","rare":"★★★","play":["下田用鐮刀割稻、用古早打穀機打穀，吃一鍋用自己收成的米煮的飯。","東石漁人碼頭剖蚵；布袋高跟鞋教堂；新港板陶窯交趾剪黏DIY、參拜新港奉天宮。"],"together":"一起下田割稻、打穀，一起剖蚵。","note":"收割日期依當年稻作而定，要和農會或農場配合。很有收成感，對帶小孩的家庭最有教育意義。"},{"n":4,"cat":"採收","name":"屏東可可巧克力＋三地門琉璃珠","area":"屏東","month":"3～5月、10月","days":"兩天一夜","cost":"7,500～10,000","old":"○","kid":"◎","rare":"★★★","play":["親手剖開可可果，從烘豆、研磨一路做成巧克力片。","三地門排灣族琉璃珠DIY、台灣原住民族文化園區；可加大鵬灣或東港吃海鮮。"],"together":"一起剖可可果、做巧克力、串琉璃珠。","note":"建議坐高鐵到左營再轉遊覽車。若在2027年秋天出發，可搭配三年一次的東港迎王平安祭。"},{"n":5,"cat":"採收","name":"大樹荔枝＋美濃或義大世界","area":"高雄","month":"5月下旬～6月","days":"兩天一夜","cost":"7,500～10,000","old":"◎","kid":"◎","rare":"★★","play":["大樹採玉荷包荔枝、參觀佛光山。","第二天二選一：偏文化去美濃彩繪油紙傘、吃粄條；偏玩樂去義大世界玩樂園、逛Outlet。"],"together":"一起在樹下現採荔枝。","note":"荔枝採收期大約只有一個月，日期要抓準。建議坐高鐵到左營再轉遊覽車。"},{"n":6,"cat":"採收","name":"玉井芒果＋走馬瀨農場","area":"台南","month":"6～8月","days":"兩天一夜","cost":"6,000～8,000","old":"○","kid":"◎","rare":"★★","play":["玉井採芒果、吃芒果冰、參觀芒果產銷班。","住走馬瀨農場：滑草、飆風車、牧場、烤肉、營火晚會。"],"together":"一起採芒果、滑草、烤肉、參加營火晚會。","note":"走馬瀨能接80人以上的大團，晚會場地夠大。夏天採收要排在上午10點前或下午3點後。"},{"n":7,"cat":"採收","name":"麻豆文旦＋頑皮世界＋台南府城","area":"台南","month":"8～9月（中秋前）","days":"兩天一夜","cost":"6,000～9,000","old":"◎","kid":"◎","rare":"★★","play":["麻豆採文旦、逛總爺藝文中心。","學甲頑皮世界餵動物；逛台南府城和安平。"],"together":"一起採文旦、餵動物。","note":"可搭配中秋節，公司加送每人一箱文旦。"},{"n":8,"cat":"文化","name":"雲林布袋戲＋西螺醬油","area":"雲林","month":"全年","days":"一日或兩日","cost":"3,000～7,000","old":"◎","kid":"◎","rare":"★★★","play":["參觀雲林布袋戲館，請老師教操作戲偶，大家分組上台演一小段。","到西螺參觀黑豆醬油的釀造、做醬油相關DIY，逛西螺老街。"],"together":"分組學操偶、上台演出。","note":"多數人看過布袋戲，但很少人親手操作過戲偶，小孩和長輩都很容易投入。"},{"n":9,"cat":"文化","name":"苗栗苑裡藺草編織＋華陶窯","area":"苗栗","month":"全年","days":"一日","cost":"2,000～3,500","old":"◎","kid":"○","rare":"★★★","play":["學藺草編織，做杯墊或小提袋。","到華陶窯體驗陶藝、逛園區。"],"together":"一起編藺草、做陶藝，每人帶回作品。","note":"藺草編織是快消失的傳統手藝，知道的人很少。離北部近，一日遊就能完成。"},{"n":10,"cat":"文化","name":"美濃客家油紙傘＋粄條＋菸樓","area":"高雄","month":"全年","days":"兩天一夜","cost":"7,000～10,000","old":"◎","kid":"○","rare":"★★★","play":["彩繪油紙傘，每個人帶回一把自己的傘。","吃客家粄條、看傳統菸樓，可以借藍衫拍照。"],"together":"一起彩繪油紙傘。","note":"可以和第5條大樹荔枝合併。建議坐高鐵到左營再轉遊覽車。"},{"n":11,"cat":"海洋","name":"龜山島登島＋賞鯨（可住礁溪）","area":"宜蘭","month":"4～10月","days":"一日或兩日","cost":"2,500～6,000","old":"○","kid":"◎","rare":"★★","play":["從烏石港出海賞鯨豚，登龜山島走步道。","可加蘭陽博物館、頭城老街；兩天一夜就住礁溪溫泉。"],"together":"一起搭船賞鯨、登島走步道。","note":"登島每天有人數上限，要事先申請，旺季最好2～3個月前訂。會暈船的人要先吃藥。遇到風浪會停航，要準備雨備方案。"},{"n":12,"cat":"海洋","name":"東北角浮潛＋漁港海鮮","area":"新北、基隆","month":"6～9月","days":"一日或兩日","cost":"2,500～6,000","old":"△","kid":"○","rare":"★★","play":["在潮境海灣或龍洞浮潛，由教練帶、穿救生衣；也可以改成基隆嶼登島。","最後到八斗子或碧砂漁港吃海鮮。"],"together":"一起浮潛、吃海鮮。","note":"很看海況，備案可選國立海洋科技博物館。"},{"n":13,"cat":"戶外","name":"南澳溯溪＋親子戲水","area":"宜蘭","month":"6～9月","days":"兩天一夜","cost":"4,500～7,000","old":"△","kid":"△","rare":"★★","play":["大人溯溪（例如金岳瀑布路線）。","小孩和長輩在溪邊或海邊戲水、做手作；晚上住宜蘭民宿或飯店。"],"together":"大人一起溯溪，小孩和長輩一起戲水。","note":"溯溪通常限約7～10歲以上，要找有合格教練的業者。7～9月颱風多，雨後溪水暴漲業者一定取消，要準備替代行程。"},{"n":14,"cat":"團體活動","name":"獵鷹漆彈生活營（小孩玩弓箭對戰）","area":"北部","month":"3～6月、9～10月","days":"一日","cost":"2,000～3,500","old":"△","kid":"△","rare":"★","play":["上午分組對戰，中午烤肉或野炊，下午辦頒獎和趣味競賽。"],"together":"分組對戰、一起烤肉。","note":"漆彈打到會痛，通常限約12歲以上。小孩可改玩弓箭對戰（Archery Tag，泡棉箭頭不會痛）或泡泡足球，長輩要另外安排。"},{"n":15,"cat":"團體活動","name":"冒險教育營（桃園青年體驗學習園區）","area":"桃園","month":"3～5月、9～10月","days":"一日或兩日","cost":"1,500～4,500","old":"△","kid":"◎","rare":"★","play":["高低空繩索、攀岩、定向越野和團隊挑戰，由專業引導員帶。","可加上露營和營火晚會，變成兩天一夜。"],"together":"一起挑戰繩索、攀岩、營火。","note":"很熱門，週末要提早預約。不太適合長輩，可替長輩安排周邊景點。"},{"n":16,"cat":"住宿","name":"豪華露營（天成逸旅-朋趣豪華露營）","area":"北部","month":"3～5月、10月","days":"兩天一夜","cost":"5,000～8,000","old":"◎","kid":"◎","rare":"★","play":["不用自己搭帳篷，有床、冷氣和獨立衛浴。","晚上烤肉，加營火、DJ或戶外電影，可以搭配摸彩。"],"together":"一起烤肉、營火、摸彩。","note":"50～80人約需15～25帳，要確認能否整區包場。夏天熱、蚊蟲多，3～5月和10月最舒服。"},{"n":17,"cat":"住宿","name":"主題樂園＋渡假村（統一渡假村、六福村＋六福莊）","area":"北中部","month":"全期","days":"兩天一夜","cost":"5,000～9,000","old":"◎","kid":"◎","rare":"★","play":["白天玩樂園，晚上在渡假村辦晚宴。"],"together":"一起玩樂園、參加晚宴。","note":"最不需要擔心有人不好玩，下雨也有室內備案。六福莊有動物園，跟過去的花蓮行程有點重複。九族文化村可以併入第1條。"},{"n":18,"cat":"住宿","name":"溫泉美食＋觀光工廠DIY（礁溪、泰安、烏來）","area":"北部","month":"3～5月、10月","days":"兩天一夜","cost":"5,000～8,000","old":"◎","kid":"○","rare":"★","play":["白天去觀光工廠做DIY，晚上泡溫泉，再辦晚宴加摸彩。"],"together":"一起做DIY、參加晚宴。","note":"長輩最喜歡，體力負擔最小。夏天泡溫泉比較沒吸引力。"},{"n":19,"cat":"輕鬆","name":"舊草嶺隧道或舊山線鐵道自行車","area":"新北、苗栗","month":"3～5月、10月","days":"一日或兩日","cost":"2,000～6,000","old":"○","kid":"◎","rare":"★★","play":["舊草嶺隧道單車，接福隆沙灘；夏天可排福隆沙雕季。","或苗栗舊山線鐵道自行車（勝興到龍騰斷橋），搭配三義木雕和客家料理。"],"together":"一起騎車、拍照。","note":"鐵道自行車要預約團體場次，80人要分批出發。"},{"n":20,"cat":"輕鬆","name":"森林避暑（太平山或拉拉山）","area":"宜蘭、桃園","month":"6～9月","days":"兩天一夜","cost":"5,000～8,000","old":"◎","kid":"○","rare":"★★","play":["太平山搭蹦蹦車、走見晴懷古步道。","拉拉山看巨木，7～8月是水蜜桃季。"],"together":"一起走森林步道。","note":"山上房間有限，50～80人常要改住山下飯店。要確認大型遊覽車能不能上山。"}],"months":[["3～4月","1 採茶＋日月潭、4 屏東可可","15 冒險教育營＋16 豪華露營"],["5月","1 採茶＋日月潭、2 七股收鹽","14 漆彈＋16 豪華露營、11 龜山島"],["6月","5 大樹荔枝、2 七股收鹽","11 龜山島、13 南澳溯溪"],["7～8月","6 玉井芒果＋走馬瀨","11 龜山島、12 浮潛、13 溯溪、20 森林避暑"],["9月","7 麻豆文旦（中秋）","14 漆彈、17 樂園＋渡假村"],["10月","3 割稻打穀、4 屏東可可","16 豪華露營、18 溫泉、19 單車"]],"cultureAdd":[["埔里手抄紙、紙教堂","第1條（已排入）"],["美濃油紙傘、客家粄條","第5條 大樹荔枝"],["新港交趾剪黏、新港奉天宮","第3條 割稻打穀（已排入）"],["三地門琉璃珠、原住民族文化園區","第4條 屏東可可（已排入）"],["台南府城、安平劍獅彩繪","第2條 七股收鹽、第7條 麻豆文旦"]],"festivals":[["大甲媽祖遶境","台中大甲","農曆3月（約國曆4月）","台灣最大的宗教活動，可看起駕或跟走一小段；人潮多，帶小孩要注意安全。"],["內門宋江陣","高雄內門","約3～4月","看陣頭表演，部分地方可體驗臉譜彩繪。"],["東港迎王平安祭","屏東東港","2027年輪到，約國曆10～11月","三年一次，最後一天燒王船很震撼；可搭配第4條屏東可可。"]],"budget":[["交通","1,200～1,800","2,800～3,500"],["住宿（2～4人一房）","1,800～3,500","同左"],["餐費（4餐，含晚宴）","1,500～2,500","同左"],["體驗與DIY","300～1,000","同左"],["門票與保險","500～1,200","同左"],["合計","約5,300～10,000","約6,900～11,700"]],"cautions":[["先確認接待量","果園、茶廠和DIY教室一次大多只能接20～40人，要先問能否接80人、是否需要分梯。"],["颱風季條款","7～9月是颱風季，海上、溪邊和農場行程要談好延期或退費條款，並準備室內備案。"],["年齡限制","溯溪、漆彈和浮潛有年齡限制，報名時先調查家屬年齡，安排分流活動。"],["保險","除了旅行社的責任險，另外加保旅平險和意外險；水上活動要確認業者保險。"],["提早預訂","熱門地點和週末約要提前2～3個月訂；龜山島登島要先申請。"]],"votes":[["少見體驗","第1條　採茶製茶＋日月潭單車＋埔里手抄紙"],["收成感","第2條　七股收鹽、剖蚵，或第3條　割稻打穀"],["北部、輕鬆、全家都開心","第15條冒險教育營或第14條漆彈，晚上住第16條豪華露營"]],"past":["花蓮部落體驗（兩天一夜，兩台遊覽車）","宜蘭民宿＋爬山","金山露營（兩天一夜，含長榮吃到飽）","花蓮度假村（園區有動物園、可租園區車）"]};
+const CAT = {"採收":"#2f8a3e","文化":"#a5532a","海洋":"#1f6fb0","戶外":"#16998c","團體活動":"#e0701a","住宿":"#c23f78","輕鬆":"#7f9a1f"};
+const MON = {1:[3,4,5,6,7,8,9,10],2:[5,6],3:[10],4:[3,4,5,10],5:[5,6],6:[6,7,8],7:[8,9],8:[3,4,5,6,7,8,9,10],9:[3,4,5,6,7,8,9,10],10:[3,4,5,6,7,8,9,10],11:[4,5,6,7,8,9,10],12:[6,7,8,9],13:[6,7,8,9],14:[3,4,5,6,9,10],15:[3,4,5,9,10],16:[3,4,5,10],17:[3,4,5,6,7,8,9,10],18:[3,4,5,10],19:[3,4,5,10],20:[6,7,8,9]};
+const ALT = {3:[6,7]};
+const MS = [3,4,5,6,7,8,9,10];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const st = {cat:"", m:0, days:"", rare:""};
+const short = r => r.name.split("（")[0];
+
+$("catChips").innerHTML = `<button class="chip" type="button" data-cat="" aria-pressed="true">全部類別</button>` +
+  Object.keys(CAT).map(c => `<button class="chip" type="button" data-cat="${esc(c)}" aria-pressed="false"><i style="background:${CAT[c]}"></i>${esc(c)}</button>`).join("");
+$("legend").innerHTML = Object.keys(CAT).map(c => `<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${CAT[c]};margin-right:6px;vertical-align:-1px"></i>${esc(c)}</span>`).join("") + `<span>淺色：次要季節</span>`;
+
+$("cal").innerHTML = `<div class="row head"><div class="nm">路線</div>${MS.map(m => `<button type="button" data-m="${m}" aria-pressed="false">${m}月</button>`).join("")}<div class="cost">每人（元）</div></div>` +
+  D.routes.map(r => `<div class="row" data-n="${r.n}"><div class="nm"><small>${r.n}</small><a href="#r${r.n}">${esc(short(r))}</a></div>${MS.map(m => {
+    const on = MON[r.n].includes(m), alt = (ALT[r.n]||[]).includes(m);
+    return `<div class="c${on||alt?" on":""}${alt?" alt":""}" style="${on||alt?`background:${CAT[r.cat]}`:""}" title="${m}月"></div>`;
+  }).join("")}<div class="cost">${esc(r.cost)}</div></div>`).join("");
+
+$("cards").innerHTML = D.routes.map(r => `<article class="card" id="r${r.n}" data-n="${r.n}">
+  <div class="top"><span class="num" style="background:${CAT[r.cat]}">${r.n}</span><div><h3>${esc(r.name)}</h3><div class="meta">${esc(r.area)}｜${esc(r.month)}｜每人約${esc(r.cost)}元</div></div></div>
+  <div class="tags"><span>${esc(r.cat)}</span><span>${esc(r.days)}</span><span>長輩 ${r.old}</span><span>小孩 ${r.kid}</span><span>少見 ${r.rare}</span></div>
+  <ul>${r.play.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+  <div><span class="k">大家一起：</span>${esc(r.together)}</div>
+  <div><span class="k">注意：</span>${esc(r.note)}</div></article>`).join("");
+
+const rows = (id, arr, cls) => { const hd = [...$(id).closest("table").querySelectorAll("th")].map(th => th.textContent);
+  $(id).innerHTML = arr.map(r => `<tr>${r.map((c, i) => `<td class="${cls && cls[i] || ""}" data-l="${esc(hd[i] || "")}">${esc(c)}</td>`).join("")}</tr>`).join(""); };
+rows("cultureT", D.cultureAdd); rows("festT", D.festivals); rows("monthT", D.months); rows("budgetT", D.budget, ["", "n", "n"]);
+$("budgetT").lastElementChild.className = "total";
+$("cautL").innerHTML = D.cautions.map(([k, v], i) => `<div><i>${i + 1}</i><b>${esc(k)}</b><p>${esc(v)}</p></div>`).join("");
+$("voteL").innerHTML = D.votes.map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join("");
+$("pastL").textContent = D.past.join("、");
+
+const match = r => (!st.cat || r.cat === st.cat) && (!st.m || MON[r.n].includes(st.m) || (ALT[r.n]||[]).includes(st.m)) &&
+  (!st.days || r.days.includes(st.days)) && (!st.rare || r.rare.length >= st.rare.length);
+function apply() {
+  let k = 0;
+  for (const r of D.routes) {
+    const ok = match(r); if (ok) k++;
+    document.querySelector(`.row[data-n="${r.n}"]`).classList.toggle("hide", !ok);
+    $("r" + r.n).hidden = !ok;
+  }
+  $("count").textContent = `符合條件：${k} 條`;
+  $("empty").hidden = k > 0;
+  document.querySelectorAll("#catChips .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.cat === st.cat)));
+  document.querySelectorAll(".row.head button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.m === st.m)));
+  $("fDays").value = st.days; $("fRare").value = st.rare;
+}
+$("catChips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { st.cat = b.dataset.cat; apply(); } });
+$("cal").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (b) { st.m = st.m === +b.dataset.m ? 0 : +b.dataset.m; apply(); } });
+$("fDays").addEventListener("change", e => { st.days = e.target.value; apply(); });
+$("fRare").addEventListener("change", e => { st.rare = e.target.value; apply(); });
+$("reset").addEventListener("click", () => { Object.assign(st, {cat:"", m:0, days:"", rare:""}); apply(); });
+apply();
+}
+</script>
+</body>
+</html>
